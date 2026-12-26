@@ -38,9 +38,15 @@ export function parseCallExpressionFragment(raw: string): ParsedCallExpression |
   let parseError: Error | undefined;
 
   for (const candidate of attempts) {
+    const source = `__call${candidate}`;
     try {
-      const expression = parseExpressionAt(`__call${candidate}`, 0, ACORN_OPTIONS);
-      if (expression.type === 'CallExpression') {
+      const expression = parseExpressionAt(source, 0, ACORN_OPTIONS);
+      if (
+        expression.type === 'CallExpression' &&
+        expression.end === source.length &&
+        expression.callee.type === 'Identifier' &&
+        expression.callee.name === '__call'
+      ) {
         callExpression = expression;
         break;
       }

@@ -38,6 +38,17 @@ describe('parseCallExpressionFragment', () => {
       args: {},
       positionalArgs: ['one', 2, false, [3]],
     });
+    expect(parseCallExpressionFragment(`srv.tool('a); b(c')`)).toEqual({
+      server: 'srv',
+      tool: 'tool',
+      args: {},
+      positionalArgs: ['a); b(c'],
+    });
+    expect(parseCallExpressionFragment(`srv.tool(msg: 'a)(b')`)).toEqual({
+      server: 'srv',
+      tool: 'tool',
+      args: { msg: 'a)(b' },
+    });
   });
 
   it.each([
@@ -56,6 +67,10 @@ describe('parseCallExpressionFragment', () => {
     ['tool({ get value() { return 1 } })', 'Only simple assignments are supported'],
     ['tool({ ...value })', 'Unsupported property type'],
     ['tool(() => 1)', 'Unsupported argument expression'],
+    ['srv.tool(1)(2)', 'Unable to parse call expression'],
+    ['srv.tool(1); other(2)', 'Unable to parse call expression'],
+    ['srv.tool(1).other(2)', 'Unable to parse call expression'],
+    ['srv.tool({ a: 1 }); other(2)', 'Unable to parse call expression'],
   ])('rejects unsafe expression %s', (expression, message) => {
     expect(() => parseCallExpressionFragment(expression ? expression : '()')).toThrow(message);
   });
